@@ -186,8 +186,24 @@ async function toggleMusic(on, chimeFallback = true) {
     }
   } else startChimes();
 }
-musicBtn.addEventListener("click", () => toggleMusic(!playing));
-document.addEventListener("visibilitychange", () => { if (document.hidden && playing) toggleMusic(false); });
+musicBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  resumeOnReturn = false;
+  toggleMusic(!playing);
+});
+let resumeOnReturn = false;
+async function resumeMusic() {
+  if (!resumeOnReturn || document.hidden) return;
+  await toggleMusic(true, !C.musicUrl);
+  if (playing) resumeOnReturn = false;
+  /* some phones insist on a touch first, so try again on the next one */
+  else addEventListener("click", resumeMusic, { once: true });
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) return resumeMusic();
+  if (playing) { resumeOnReturn = true; toggleMusic(false); }
+});
+addEventListener("pageshow", resumeMusic);
 
 const autoBtn = $("#autoBtn");
 let scrollFrame = 0;
@@ -521,55 +537,30 @@ async function saveToSheet(url, payload) {
   } catch { return false; }
 }
 
-/* ---------- blessings ---------- */
-const blessText = $("#blessText");
-let tone = "traditional";
-const newBlessing = () => suggestBlessing(tone, coupleShort);
-
+/* ---------- blessing suggestions (part of the RSVP form) ---------- */
+const box = $("#rsvpMessage");
+let tone = "traditional", lastSuggestion = "";
+const hasOwnText = () => box.value.trim() !== "" && box.value !== lastSuggestion;
+function fillSuggestion() {
+  box.value = lastSuggestion = suggestBlessing(tone, coupleShort);
+  $("#suggestRsvp").textContent = "Suggest another";
+}
 for (const [key, set] of Object.entries(BLESSINGS)) {
   const input = h("input", { type: "radio", name: "tone", value: key });
   input.checked = key === tone;
-  input.addEventListener("change", () => { tone = key; blessText.value = newBlessing(); });
+  /* "click" so that tapping the pre-selected style also gives a suggestion */
+  input.addEventListener("click", () => { tone = key; if (!hasOwnText()) fillSuggestion(); });
   $("#tones").append(h("label", {}, input, h("span", {}, set.label)));
 }
-$("#blessBtn").addEventListener("click", () => {
-  const panel = $("#blessPanel");
-  panel.hidden = !panel.hidden;
-  $("#blessBtn").setAttribute("aria-expanded", String(!panel.hidden));
-  if (!panel.hidden && !blessText.value) blessText.value = newBlessing();
-});
-$("#anotherBtn").addEventListener("click", () => { blessText.value = newBlessing(); });
-
-$("#blessSend").addEventListener("click", async () => {
-  const message = blessText.value.trim();
-  const name = $("#blessName").value.trim();
-  const note = $("#blessNote");
-  if (!message) { note.textContent = "Write a blessing, or tap “Suggest another”."; return; }
-  const full = name ? `${message}\n- ${name}` : message;
-  const button = $("#blessSend");
-  button.disabled = true;
-  release(3);
-
-  /* Both start inside the tap, so the browser allows the WhatsApp window */
-  const url = sheetUrl();
-  const saving = url ? saveToSheet(url, { type: "blessing", name, message }) : null;
-  const useWhatsApp = hostPhone && C.rsvpMode !== "webhook";
-  if (useWhatsApp) openWhatsApp(full);
-
-  if (useWhatsApp) note.textContent = "Press send in WhatsApp to share your blessing.";
-  else if (saving) note.textContent = (await saving) ? "Thank you. We have your blessing." : "That didn't send. Please try again.";
-  else await copyText(full, "Blessing copied");
-  setTimeout(() => (button.disabled = false), 3000);
-});
-
-/* "Suggest a message" inside the RSVP form */
-let lastSuggestion = "";
 $("#suggestRsvp").addEventListener("click", () => {
-  const box = document.querySelector("#rsvpForm textarea");
-  const own = box.value.trim() && box.value !== lastSuggestion;
-  if (own && !confirm("Replace your message with a suggestion?")) return;
-  const tones = Object.keys(BLESSINGS);
-  box.value = lastSuggestion = suggestBlessing(tones[Math.floor(Math.random() * 3)], coupleShort);
+  if (hasOwnText() && !confirm("Replace your message with a suggestion?")) return;
+  fillSuggestion();
+});
+
+/* The button at the end of the page leads back to the one form */
+$("#blessBtn").addEventListener("click", () => {
+  const goal = $("#rsvpForm").hidden ? $("#summary") : $(".rsvp");
+  goal.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth" });
 });
 
 /* ==========================================================================
@@ -616,14 +607,21 @@ form.addEventListener("submit", async (e) => {
 
   const url = sheetUrl();
   const useWhatsApp = C.rsvpMode === "whatsapp" && hostPhone;
+  delete data.tone;
+  if (!url && C.rsvpMode !== "local-preview") console.warn("Sheet not saved: rsvpWebhookUrl is empty or not an https address.");
   const saving = url
     ? saveToSheet(url, { ...data, type: "rsvp", guests: attendingYes ? guests : 0 })
     : null;
+  release(3);
 
   if (useWhatsApp) {
     openWhatsApp(reply); // same tap as above, so it isn't blocked
     showSummary("Press send in WhatsApp", "Your reply reaches us once you send it. If WhatsApp didn't open, use the button below.");
-    if (saving && (await saving)) $("#summaryNote").textContent = "We've saved your reply. Please also press send in WhatsApp.";
+    if (saving) {
+      $("#summaryNote").textContent = (await saving)
+        ? "We've saved your reply. Please also press send in WhatsApp."
+        : "We couldn't save your reply online. Please press send in WhatsApp so we get it.";
+    }
     return;
   }
   if (!saving) {
@@ -636,7 +634,7 @@ form.addEventListener("submit", async (e) => {
   if (await saving) showSummary("RSVP sent", "Thank you. We have your reply.");
   else showSummary("Your reply didn't send", "Please share it with us on WhatsApp, or copy it.");
   button.disabled = false;
-  button.textContent = "Send RSVP";
+  button.textContent = "Send RSVP & blessing";
 });
 $("#editRsvp").addEventListener("click", () => { $("#summary").hidden = true; form.hidden = false; form.elements.name.focus(); });
 $("#copyRsvp").addEventListener("click", () => copyText(reply, "Reply copied"));

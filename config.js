@@ -113,7 +113,7 @@ export const WEDDING_CONFIG = {
                       AND saves to your Google Sheet if the URL below is set.
      "webhook":       saves to the Google Sheet only.
      "local-preview": sends nothing; guest can copy or share the reply. */
-  rsvpMode: "whatsapp",
+  rsvpMode: "webhook",
   /* YOUR number: country code then number, digits only, no + and no leading 0.
      India: "919876543210"   UK: "447700900123" */
   hostWhatsApp: "447438788296",

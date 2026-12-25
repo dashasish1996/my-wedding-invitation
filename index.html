@@ -154,7 +154,7 @@
 
     <!-- 9. RSVP -->
     <section class="section rsvp" aria-labelledby="rsvpTitle">
-      <h2 class="title reveal" id="rsvpTitle">Will you join us?</h2>
+      <h2 class="title reveal" id="rsvpTitle">RSVP &amp; blessings</h2>
       <p class="sub reveal" id="rsvpBy"></p>
       <div class="dome reveal">
         <div data-art="emblem"></div>
@@ -175,12 +175,15 @@
           <label id="guestField">Number of guests
             <input name="guests" type="number" inputmode="numeric" min="1" max="10" value="1">
           </label>
-          <label>A message for us (optional)
-            <textarea name="message" rows="3" maxlength="500" placeholder="Your blessings and wishes"></textarea>
-          </label>
-          <button class="link suggest" id="suggestRsvp" type="button">Suggest a message</button>
+          <div class="blessing-field">
+            <label for="rsvpMessage">Your blessing for us (optional)</label>
+            <p class="hint">Write your own, or pick a style for a suggestion</p>
+            <div class="tones" id="tones" role="radiogroup" aria-label="Suggestion style"></div>
+            <textarea id="rsvpMessage" name="message" rows="4" maxlength="500" placeholder="Your blessings and wishes"></textarea>
+            <button class="link suggest" id="suggestRsvp" type="button">Suggest a blessing</button>
+          </div>
           <p class="form-error" id="formError" role="alert"></p>
-          <button class="btn wide" id="sendBtn" type="submit">Send RSVP</button>
+          <button class="btn wide" id="sendBtn" type="submit">Send RSVP &amp; blessing</button>
         </form>
 
         <div class="summary" id="summary" hidden tabindex="-1">
@@ -203,24 +206,7 @@
       <div data-art="divider"></div>
       <p class="prose reveal" data-bind="closingMessage"></p>
       <p class="script-name reveal" data-bind="coupleShort"></p>
-      <button class="btn ghost" id="blessBtn" type="button" aria-expanded="false" aria-controls="blessPanel">Send a blessing</button>
-      <div class="bless-panel" id="blessPanel" hidden>
-        <fieldset>
-          <legend>Choose a style</legend>
-          <div class="tones" id="tones"></div>
-        </fieldset>
-        <label>Your blessing (you can change it)
-          <textarea id="blessText" rows="5" maxlength="500"></textarea>
-        </label>
-        <label>Your name
-          <input id="blessName" autocomplete="name" maxlength="80">
-        </label>
-        <div class="row">
-          <button class="btn ghost" id="anotherBtn" type="button">Suggest another</button>
-          <button class="btn" id="blessSend" type="button">Send blessing</button>
-        </div>
-      </div>
-      <p class="sub" id="blessNote" role="status">A butterfly will carry it up to us</p>
+      <button class="btn ghost" id="blessBtn" type="button">Send a blessing</button>
       <div class="finale-scene" data-art="courtyard"></div>
     </footer>
   </main>
