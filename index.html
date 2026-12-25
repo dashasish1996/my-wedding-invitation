@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en" data-theme="sage">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wedding invitation</title>
+  <meta name="description" content="You are invited to our wedding.">
+  <meta name="robots" content="noindex">
+  <link rel="preload" href="./assets/fonts/allura-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <noscript><p class="noscript">Please turn on JavaScript to open this invitation.</p></noscript>
+
+  <!-- 1. Opening cover: curtains sit behind the doors -->
+  <div class="cover" id="cover" role="dialog" aria-modal="true" aria-label="Wedding invitation cover">
+    <div class="curtain" aria-hidden="true">
+      <div class="curtain-half left" data-art="curtainPanel"></div>
+      <div class="curtain-half right" data-art="curtainPanel"></div>
+      <div class="curtain-valance" data-art="valance"></div>
+    </div>
+    <div class="doors" aria-hidden="true">
+      <div class="door left"><div data-art="door"></div><div class="medallion" data-art="medallion"></div></div>
+      <div class="door right"><div data-art="door"></div><div class="medallion" data-art="medallion"></div></div>
+    </div>
+    <button class="open-btn" id="openBtn" type="button">
+      <span class="open-names" data-bind="coupleShort"></span>
+      <span class="open-hint">Tap to Open</span>
+    </button>
+    <button class="pill skip-btn" id="skipBtn" type="button">Skip Intro</button>
+  </div>
+
+  <main id="invite" class="invite">
+
+    <!-- 2. Courtyard hero -->
+    <header class="hero" id="hero">
+      <div class="hero-scene" data-art="courtyard"></div>
+      <img class="hero-image" id="heroImage" alt="" hidden>
+      <div class="hero-drape left" data-art="sideDrape"></div>
+      <div class="hero-drape right" data-art="sideDrape"></div>
+      <div class="hero-valance" data-art="valance"></div>
+      <div class="hero-text">
+        <div data-art="emblem"></div>
+        <p class="families-line" data-bind="familiesLine"></p>
+        <h1 class="names">
+          <span class="name write" data-bind="first"></span>
+          <span class="amp">&amp;</span>
+          <span class="name write write-2" data-bind="second"></span>
+        </h1>
+        <div data-art="divider"></div>
+        <p class="tagline" data-bind="tagline"></p>
+        <p class="city" data-bind="venueCity"></p>
+      </div>
+    </header>
+
+    <!-- Family blessing -->
+    <section class="section blessing" aria-label="Invitation from our families">
+      <div data-art="tassels"></div>
+      <div class="arch reveal">
+        <div class="arch-top" data-art="archCap"></div>
+        <div class="arch-body">
+          <p class="invocation" data-bind="invocation" lang="sa"></p>
+          <p class="prose" data-bind="blessing"></p>
+          <div data-art="floralRule"></div>
+          <p class="script-name" data-bind="first"></p>
+          <p class="parents" data-bind="familyFirst"></p>
+          <p class="amp">&amp;</p>
+          <p class="script-name" data-bind="second"></p>
+          <p class="parents" data-bind="familySecond"></p>
+          <div data-art="floralRule"></div>
+          <p class="when" data-bind="weddingDay"></p>
+          <p class="parents" data-bind="venueCity"></p>
+        </div>
+        <div class="arch-bottom" data-art="archCap"></div>
+      </div>
+    </section>
+
+    <!-- 4. Scratch to reveal -->
+    <section class="section scratch" aria-labelledby="scratchTitle">
+      <h2 class="title reveal" id="scratchTitle">Scratch to reveal</h2>
+      <p class="sub reveal">Our date is hidden under the heart</p>
+      <div class="heart reveal" id="heart">
+        <div class="heart-face" id="heartFace" aria-hidden="true">
+          <span data-bind="dateWeekday"></span>
+          <strong data-bind="dateDay"></strong>
+          <span class="heart-month" data-bind="dateMonth"></span>
+          <span data-bind="dateYear"></span>
+        </div>
+        <canvas id="scratchCanvas" aria-hidden="true"></canvas>
+        <div class="heart-rim" aria-hidden="true"></div>
+      </div>
+      <button class="btn ghost" id="revealBtn" type="button">Reveal the date</button>
+      <p class="revealed-note" id="revealedNote" role="status"></p>
+    </section>
+
+    <!-- 5. Events -->
+    <section class="section events" aria-labelledby="eventsTitle">
+      <h2 class="title reveal" id="eventsTitle">The celebrations</h2>
+      <div id="eventList" class="event-list"></div>
+    </section>
+
+    <!-- 3. Countdown -->
+    <section class="section countdown" aria-labelledby="countTitle">
+      <h2 class="title reveal" id="countTitle"></h2>
+      <div class="count-wrap reveal">
+        <div data-art="crest"></div>
+        <div class="count-grid" id="countGrid" aria-hidden="true">
+          <div class="niche"><span id="cdDays">0</span><small>Days</small></div>
+          <div class="niche"><span id="cdHours">0</span><small>Hours</small></div>
+          <div class="niche"><span id="cdMins">0</span><small>Minutes</small></div>
+          <div class="niche"><span id="cdSecs">0</span><small>Seconds</small></div>
+        </div>
+        <p class="sr-only" id="countSr"></p>
+      </div>
+      <p class="sub reveal" id="countNote"></p>
+    </section>
+
+    <!-- 6. Reception location -->
+    <section class="section location" aria-labelledby="locTitle">
+      <h2 class="title reveal" id="locTitle" data-bind="receptionTitle"></h2>
+      <div class="map-card reveal">
+        <div class="map-box" id="mapBox">
+          <div class="map-fallback" id="mapFallback">
+            <div class="map-pin" data-art="pin"></div>
+            <p id="mapStatus">Open the map below for directions.</p>
+          </div>
+        </div>
+        <h3 data-bind="receptionVenue"></h3>
+        <p class="address" id="address" data-bind="receptionAddress"></p>
+        <p class="parents" data-bind="receptionWhen"></p>
+        <div class="row">
+          <a class="btn" id="mapLink" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
+          <button class="btn ghost" id="copyAddress" type="button">Copy address</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Moments -->
+    <section class="section moments" id="moments" aria-labelledby="momentsTitle">
+      <h2 class="title reveal" id="momentsTitle">Our moments</h2>
+      <div class="carousel reveal" id="carousel" role="region" aria-roledescription="carousel" aria-label="Photos of the couple">
+        <div class="stage">
+          <div class="viewport" id="viewport" tabindex="0"><div class="track" id="track"></div></div>
+          <div class="stage-frame" data-art="scallopFrame"></div>
+          <button class="round nav prev" id="prevBtn" type="button" aria-label="Previous photo" data-art="prev"></button>
+          <button class="round nav next" id="nextBtn" type="button" aria-label="Next photo" data-art="next"></button>
+        </div>
+        <p class="caption" id="caption" aria-live="polite"></p>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+    </section>
+
+    <!-- 9. RSVP -->
+    <section class="section rsvp" aria-labelledby="rsvpTitle">
+      <h2 class="title reveal" id="rsvpTitle">Will you join us?</h2>
+      <p class="sub reveal" id="rsvpBy"></p>
+      <div class="dome reveal">
+        <div data-art="emblem"></div>
+        <form id="rsvpForm" novalidate>
+          <label>Your name
+            <input name="name" autocomplete="name" required maxlength="80" placeholder="Full name">
+          </label>
+          <label>Phone number (optional)
+            <input name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210">
+          </label>
+          <fieldset>
+            <legend>Will you be there?</legend>
+            <div class="seg">
+              <label><input type="radio" name="attending" value="yes" checked><span>Joyfully accept</span></label>
+              <label><input type="radio" name="attending" value="no"><span>Regretfully decline</span></label>
+            </div>
+          </fieldset>
+          <label id="guestField">Number of guests
+            <input name="guests" type="number" inputmode="numeric" min="1" max="10" value="1">
+          </label>
+          <label>A message for us (optional)
+            <textarea name="message" rows="3" maxlength="500" placeholder="Your blessings and wishes"></textarea>
+          </label>
+          <button class="link suggest" id="suggestRsvp" type="button">Suggest a message</button>
+          <p class="form-error" id="formError" role="alert"></p>
+          <button class="btn wide" id="sendBtn" type="submit">Send RSVP</button>
+        </form>
+
+        <div class="summary" id="summary" hidden tabindex="-1">
+          <h3 id="summaryTitle">Your reply is ready</h3>
+          <p id="summaryNote"></p>
+          <pre id="summaryText"></pre>
+          <div class="row">
+            <button class="btn" id="icsBtn" type="button">Add to Calendar</button>
+            <button class="btn ghost" id="copyRsvp" type="button">Copy reply</button>
+            <a class="btn ghost" id="waLink" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+          </div>
+          <button class="link" id="editRsvp" type="button">Edit reply</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finale -->
+    <footer class="finale">
+      <h2 class="title reveal" data-bind="closingTitle"></h2>
+      <div data-art="divider"></div>
+      <p class="prose reveal" data-bind="closingMessage"></p>
+      <p class="script-name reveal" data-bind="coupleShort"></p>
+      <button class="btn ghost" id="blessBtn" type="button" aria-expanded="false" aria-controls="blessPanel">Send a blessing</button>
+      <div class="bless-panel" id="blessPanel" hidden>
+        <fieldset>
+          <legend>Choose a style</legend>
+          <div class="tones" id="tones"></div>
+        </fieldset>
+        <label>Your blessing (you can change it)
+          <textarea id="blessText" rows="5" maxlength="500"></textarea>
+        </label>
+        <label>Your name
+          <input id="blessName" autocomplete="name" maxlength="80">
+        </label>
+        <div class="row">
+          <button class="btn ghost" id="anotherBtn" type="button">Suggest another</button>
+          <button class="btn" id="blessSend" type="button">Send blessing</button>
+        </div>
+      </div>
+      <p class="sub" id="blessNote" role="status">A butterfly will carry it up to us</p>
+      <div class="finale-scene" data-art="courtyard"></div>
+    </footer>
+  </main>
+
+  <!-- Floating controls -->
+  <button class="pill auto-btn" id="autoBtn" type="button" aria-pressed="false" hidden>Auto-scroll</button>
+  <button class="round music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Play music" hidden></button>
+
+  <div class="toast" id="toast" role="status"></div>
+  <div class="drift" id="drift" aria-hidden="true"></div>
+  <div data-art="frameClip"></div>
+</body>
+</html>
