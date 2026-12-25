@@ -118,7 +118,7 @@ export const WEDDING_CONFIG = {
      India: "919876543210"   UK: "447700900123" */
   hostWhatsApp: "447438788296",
   /* Google Sheet web app URL ending in /exec (see google-sheet/SETUP.md) */
-  rsvpWebhookUrl: "",
+  rsvpWebhookUrl: "https://script.google.com/macros/s/AKfycbxvvJqbK_slMbZ84xl87f7JCQcb7B9-PhJFiQH4L-38hqT2Mkj3ymcV2tDE0NMFEY9H/exec",
   rsvpByDate: "2027-01-26",
 
   countdown: {
