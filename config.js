@@ -21,11 +21,11 @@ export const WEDDING_CONFIG = {
   blessing: "With the blessings of our elders, we request the honour of your presence at the wedding celebration of",
 
   families: {
-    first: "Son of Shri Ashok Kumar Dash & Smt. Gayatri Patra",
-    second: "Daughter of Shri Brajaraj Nanda & Smt. Meghamala Rath",
+    first: "Son of Smt. Gayatri Patra\n & \nShri Ashok Kumar Dash",
+    second: "Daughter of Smt. Meghamala Rath\n & \nShri Brajaraj Nanda",
   },
 
-  venueCity: "Jayapur, Odisha",
+  venueCity: "",
 
   /* The ceremony: drives the countdown and the scratch card */
  weddingDateISO: "2027-01-26T17:53:00+05:30",
@@ -123,7 +123,7 @@ export const WEDDING_CONFIG = {
 
   countdown: {
     title: "Counting down to forever",
-    note: "Until the seven vows of our Saat Phere", // line under the boxes
+    note: "Counting every moment to our new beginning!", // line under the boxes
     todayTitle: "Today is the Shubh Vivah",
     marriedTitle: "Happily married",
     marriedNote: "We took our seven vows on", // the date is added after this
