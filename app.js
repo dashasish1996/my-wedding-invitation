@@ -583,6 +583,47 @@ function showSummary(title, note) {
   $("#summary").focus();
 }
 
+/* ---------- phone: India by default ---------- */
+const codeSelect = $("#countryCode"), phoneInput = $("#rsvpPhone");
+codeSelect.value = C.defaultCountryCode || "+91";
+
+/* Returns { value } when fine (or empty), otherwise { error } */
+function readPhone() {
+  const raw = phoneInput.value.trim();
+  if (!raw) return { value: "" };
+  if (/[^\d\s()+.-]/.test(raw)) return { error: "Use digits only in the phone number." };
+
+  let code = codeSelect.value;
+  let digits = raw.replace(/\D/g, "");
+  if (raw.startsWith("+") || raw.startsWith("00")) { // guest typed the code too
+    digits = digits.replace(/^00/, "");
+    if (digits.startsWith("91")) { code = "+91"; digits = digits.slice(2); }
+    else {
+      return digits.length >= 8 && digits.length <= 15
+        ? { value: `+${digits}` }
+        : { error: "That number doesn't look complete. Check it and try again." };
+    }
+  }
+  if (code === "+91") {
+    if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+    if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+    return /^[6-9]\d{9}$/.test(digits)
+      ? { value: `+91 ${digits}` }
+      : { error: "Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9." };
+  }
+  digits = digits.replace(/^0+/, "");
+  return digits.length >= 6 && digits.length <= 12
+    ? { value: `${code} ${digits}` }
+    : { error: "That number doesn't look right for the country code chosen." };
+}
+function showPhoneError(message = "") {
+  $("#phoneError").textContent = message;
+  phoneInput.toggleAttribute("aria-invalid", Boolean(message));
+}
+phoneInput.addEventListener("blur", () => showPhoneError(readPhone().error));
+phoneInput.addEventListener("input", () => showPhoneError());
+codeSelect.addEventListener("change", () => showPhoneError(phoneInput.value && readPhone().error));
+
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form));
@@ -594,6 +635,11 @@ form.addEventListener("submit", async (e) => {
   if (attendingYes && !(Number.isInteger(guests) && guests >= 1 && guests <= 10)) {
     $("#formError").textContent = "Enter a number of guests from 1 to 10."; form.elements.guests.focus(); return;
   }
+  const phone = readPhone();
+  showPhoneError(phone.error);
+  if (phone.error) { phoneInput.focus(); return; }
+  data.phone = phone.value;
+  delete data.countryCode;
   $("#formError").textContent = "";
 
   reply = [

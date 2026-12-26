@@ -10,6 +10,10 @@
   <link rel="preload" href="./assets/fonts/eb-garamond-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
+  <!-- fetch all the scripts at once instead of one after another -->
+  <link rel="modulepreload" href="./config.js">
+  <link rel="modulepreload" href="./art.js">
+  <link rel="modulepreload" href="./blessings.js">
 </head>
 <body>
   <noscript><p class="noscript">Please turn on JavaScript to open this invitation.</p></noscript>
@@ -162,9 +166,24 @@
           <label>Your name
             <input name="name" autocomplete="name" required maxlength="80" placeholder="Full name">
           </label>
-          <label>Phone number (optional)
-            <input name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+91 98765 43210">
-          </label>
+          <div>
+            <label for="rsvpPhone">Phone number (optional)</label>
+            <div class="phone-row">
+              <select name="countryCode" id="countryCode" aria-label="Country code">
+                <option value="+91">IN +91</option>
+                <option value="+44">UK +44</option>
+                <option value="+1">US +1</option>
+                <option value="+971">AE +971</option>
+                <option value="+61">AU +61</option>
+                <option value="+65">SG +65</option>
+                <option value="+974">QA +974</option>
+                <option value="+966">SA +966</option>
+                <option value="+49">DE +49</option>
+              </select>
+              <input id="rsvpPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="98765 43210" aria-describedby="phoneError">
+            </div>
+            <p class="form-error" id="phoneError" role="alert"></p>
+          </div>
           <fieldset>
             <legend>Will you be there?</legend>
             <div class="seg">
